@@ -1,6 +1,6 @@
 # Library Book Management System
 
-University web project (PHP + JS + MySQL). **Current stage: Milestone 3** (business logic, REST API, OpenAPI documentation and external API, on top of the database and the static SPA frontend).
+University web project (PHP + JS + MySQL). **Current stage: Milestone 4** (authentication, authorization, middleware, logging and the frontend connected to the API).
 
 ## Description
 A web app for managing a library: books, authors, categories, members and loans (borrowing/returning).
@@ -20,7 +20,7 @@ Users, Authors, Categories, Books, Loans. ERD: it is added
 
 ## External API
 
-The project uses the Open Library API to look up book information and covers. The backend endpoint is `GET /external/books?q=title`, which returns up to 5 results with title, author, first publish year, ISBN and cover URL. The request has a 5 second timeout. If Open Library is not available, the failure is written to `backend/logs/error.log` and the endpoint returns a friendly message with status 503, so the rest of the application keeps working. Open Library does not need an API key, so the config file only holds its URL and the timeout. The frontend feature that shows this data is connected in a later milestone. 
+The project uses the Open Library API to look up book information and covers. The backend endpoint is `GET /external/books?q=title`, which returns up to 5 results with title, author, first publish year, ISBN and cover URL. The request has a 5 second timeout. If Open Library is not available, the failure is written to `backend/logs/error.log` and the endpoint returns a friendly message with status 503, so the rest of the application keeps working. Open Library does not need an API key, so the config file only holds its URL and the timeout. The Books page has a search box that uses this endpoint. 
 ## Run the frontend locally
 The SPA loads views with `fetch()`, so it needs a local web server (opening index.html directly will not work).I use the VS Code "Live Server" extension on `index.html`.
 
@@ -51,7 +51,7 @@ An author can write many books and a category can group many books. A user can h
 | admin | admin@example.com | admin123 |
 | member | amar@example.com | member123 |
 
-The login itself will be implemented in a later milestone.
+Use these accounts to log in. New accounts created with Register always get the member role.
 
 ## Run the database locally
 
@@ -69,15 +69,41 @@ Validation rules include:
 - copies of a book must be a whole number of 0 or more, and the author and category must exist
 - a loan needs an existing user and book, valid dates, a due date that is not before the loan date, and a book can only be borrowed while a copy is available
 
-Every entity has these endpoints: `GET /authors`, `GET /authors/{id}`, `POST /authors`, `PUT /authors/{id}` and `DELETE /authors/{id}`, and the same for `/categories`, `/users`, `/books` and `/loans`. They return 200 for success, 201 when a record is created, 400 for invalid data, 404 when a record is not found and 500 for server errors. Status codes 401 and 403 are added with authentication and authorization in a later milestone.
+Every entity has these endpoints: `GET /authors`, `GET /authors/{id}`, `POST /authors`, `PUT /authors/{id}` and `DELETE /authors/{id}`, and the same for `/categories`, `/users`, `/books` and `/loans`. They return 200 for success, 201 when a record is created, 400 for invalid data, 404 when a record is not found and 500 for server errors. The API returns 401 when the user is not logged in or the token is invalid or expired, and 403 when the role is not allowed.
 
 ## Run the API locally
 
 1. Install Composer from getcomposer.org.
 2. Open a terminal in the `backend` folder and run `composer install`. This downloads FlightPHP into the `vendor` folder, which is not committed.
-3. Make sure `backend/config/config.php` exists (see above). You can add `open_library_url` and `api_timeout` from `config.example.php`.
+3. Make sure `backend/config/config.php` exists (see above) and has all the keys from `config.example.php`, including `jwt_secret` with your own long random text.
 4. Open `http://localhost/WebProgrammingProject-main/backend/authors` in the browser. It should show the authors as JSON.
 
 ## API documentation
 
 The API is documented in `backend/openapi.json`. The Swagger page is at `http://localhost/WebProgrammingProject-main/backend/swagger/`. If your project folder has a different name, change the `servers` url in `openapi.json`.
+
+## Authentication and roles (Milestone 4)
+
+Users register with `POST /auth/register` and log in with `POST /auth/login`. Passwords are stored as hashes. Login returns a JWT token, which the frontend sends in the `Authorization: Bearer <token>` header. `AuthMiddleware` checks the token on all routes except register and login and returns 401 if it is missing, invalid or expired. `RoleMiddleware` is a reusable role check that returns 403.
+
+| | admin | member |
+|---|---|---|
+| Books, authors, categories | create, read, update, delete | read only |
+| Members (users) | create, read, update, delete | no access |
+| Loans | create, read, update, delete | read own loans, borrow a book, return own loans |
+| Open Library search | yes | yes |
+
+## Middleware and logging
+
+`RequestLogMiddleware` writes every request to the info log. `ErrorMiddleware` catches unhandled exceptions, writes them to the error log and returns a JSON message without stack traces or SQL.
+
+- `backend/logs/info.log`: every request (time, method, route, status, user and role), successful logins and registrations, and external API calls.
+- `backend/logs/error.log`: unhandled exceptions, database errors, failed logins, rejected requests (401 and 403) and external API failures.
+
+Both files are created automatically and are not committed.
+
+## Frontend
+
+The frontend loads all data from the API with AJAX and has no static data. The token is sent with every request. On 401 the user is sent to the login page, and on 403 a message is shown. Admins see the Members page and the Add, Edit, Delete and Return buttons, and members only see what they are allowed to read. The dashboard is personalized, and the Books page has a search box for the external API.
+
+Open the application at `http://localhost/WebProgrammingProject-main/`.

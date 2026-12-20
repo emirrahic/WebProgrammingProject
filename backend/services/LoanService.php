@@ -49,6 +49,52 @@ class LoanService extends BaseService {
         }
     }
 
+    public function getForUser($user) {
+        if ($user["role"] === "admin") {
+            return $this->getAll();
+        }
+        $loans = [];
+        foreach ($this->getAll() as $loan) {
+            if ($loan["user_id"] == $user["id"]) {
+                $loans[] = $loan;
+            }
+        }
+        return $loans;
+    }
+
+    public function createForUser($user, $data) {
+        if ($user["role"] === "admin") {
+            return $this->create($data);
+        }
+        return $this->create([
+            "user_id" => $user["id"],
+            "book_id" => $data["book_id"] ?? null,
+            "loan_date" => date("Y-m-d"),
+            "due_date" => date("Y-m-d", strtotime("+14 days")),
+            "status" => "borrowed"
+        ]);
+    }
+
+    public function updateForUser($user, $id, $data) {
+        if ($user["role"] === "admin") {
+            return $this->update($id, $data);
+        }
+        $loan = $this->getById($id);
+        if ($loan["user_id"] != $user["id"]) {
+            throw new Exception("You can only change your own loans", 403);
+        }
+        if ($loan["status"] === "returned") {
+            $this->fail("This loan is already returned");
+        }
+        return $this->update($id, [
+            "user_id" => $loan["user_id"],
+            "book_id" => $loan["book_id"],
+            "loan_date" => $loan["loan_date"],
+            "due_date" => $loan["due_date"],
+            "status" => "returned"
+        ]);
+    }
+
     private function checkDate($data, $field) {
         if (!isset($data[$field]) || !is_string($data[$field])) {
             $this->fail("Field '" . $field . "' is required");

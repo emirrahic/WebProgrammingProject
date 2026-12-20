@@ -1,9 +1,8 @@
 <h2>Categories</h2>
-
-<button class="btn btn-dark mb-3" onclick="openModal('Add')">Add category</button>
+<button class="btn btn-dark mb-3 admin-only" onclick="openForm(null)">Add category</button>
 <div class="table-responsive">
   <table class="table table-hover mb-0">
-    <thead><tr><th>ID</th><th>Name</th><th>Description</th><th>Actions</th></tr></thead>
+    <thead><tr><th>ID</th><th>Name</th><th>Description</th><th class="admin-only">Actions</th></tr></thead>
     <tbody id="tableBody"></tbody>
   </table>
 </div>
@@ -15,7 +14,8 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
       <div class="modal-body">
         <div class="mb-3"><label class="form-label">Name</label><input type="text" name="name" class="form-control" required></div>
-        <div class="mb-3"><label class="form-label">Description</label><input type="text" name="description" class="form-control" required></div>
+        <div class="mb-3"><label class="form-label">Description</label><input type="text" name="description" class="form-control"></div>
+        <div id="formError" class="text-danger"></div>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal">Cancel</button>

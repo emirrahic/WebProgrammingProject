@@ -10,7 +10,6 @@ I had some trouble getting the dashboard picture to the right size. It was too l
 ## Milestone 2
 
 ### Tools and tasks
-I used also claude to generate me data for my db and also to create a test file.php to see if my dao is working or not.I had some problems with my xaamp also that i used claude to fix.
 
 
 ### Where the AI was wrong
@@ -19,7 +18,14 @@ I used also claude to generate me data for my db and also to create a test file.
 ## Milestone 3
 
 ### Tools and tasks
-I used claude mainly for testing purposes for all the requirements in milestone 3,but also i used it to help me a little bit with some swagger problems i had.
+
+
+### Where the AI was wrong
+
+
+## Milestone 4
+
+### Tools and tasks
 
 
 ### Where the AI was wrong
