@@ -24,3 +24,6 @@ I used claude mainly for testing purposes for all the requirements in milestone 
 
 ### Where the AI was wrong
 
+## Milestone 4
+Used claude to help me resolve issues because my login did not work.But i figured out it was a browser problem more than a project problem.So the AI was not wrong it resolved the issue.
+

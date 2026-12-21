@@ -19,6 +19,7 @@ class OpenLibraryService {
         }
 
         $url = $this->baseUrl . "/search.json?limit=5&fields=title,author_name,first_publish_year,isbn,cover_i&q=" . urlencode($query);
+        writeInfoLog("EXTERNAL Open Library search q=" . $query . " " . currentUserText());
         $context = stream_context_create([
             "http" => [
                 "timeout" => $this->timeout,
@@ -28,13 +29,13 @@ class OpenLibraryService {
 
         $response = @file_get_contents($url, false, $context);
         if ($response === false) {
-            writeErrorLog("Open Library request failed: " . $url);
+            writeErrorLog("EXTERNAL Open Library request failed " . currentUserText() . " " . $url);
             throw new Exception("Book search is not available right now. Please try again later.", 503);
         }
 
         $data = json_decode($response, true);
         if (!isset($data["docs"])) {
-            writeErrorLog("Open Library returned an unexpected response for: " . $url);
+            writeErrorLog("EXTERNAL Open Library unexpected response " . currentUserText() . " " . $url);
             throw new Exception("Book search is not available right now. Please try again later.", 503);
         }
 

@@ -14,7 +14,40 @@ function sendError($message, $code) {
         ->send();
 }
 
+function writeLog($file, $level, $message) {
+    $line = "[" . date("Y-m-d H:i:s") . "] " . $level . " " . $message . "\n";
+    @file_put_contents(__DIR__ . "/logs/" . $file, $line, FILE_APPEND);
+}
+
+function writeInfoLog($message) {
+    writeLog("info.log", "INFO", $message);
+}
+
 function writeErrorLog($message) {
-    $line = "[" . date("Y-m-d H:i:s") . "] ERROR " . $message . "\n";
-    file_put_contents(__DIR__ . "/logs/error.log", $line, FILE_APPEND);
+    writeLog("error.log", "ERROR", $message);
+}
+
+function currentUserText() {
+    $user = Flight::get('user');
+    if ($user) {
+        return "user=" . $user["id"] . " role=" . $user["role"];
+    }
+    return "user=guest";
+}
+
+function getAuthHeader() {
+    if (!empty($_SERVER['HTTP_AUTHORIZATION'])) {
+        return $_SERVER['HTTP_AUTHORIZATION'];
+    }
+    if (!empty($_SERVER['REDIRECT_HTTP_AUTHORIZATION'])) {
+        return $_SERVER['REDIRECT_HTTP_AUTHORIZATION'];
+    }
+    if (function_exists('getallheaders')) {
+        foreach (getallheaders() as $name => $value) {
+            if (strtolower($name) === 'authorization') {
+                return $value;
+            }
+        }
+    }
+    return "";
 }

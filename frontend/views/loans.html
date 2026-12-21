@@ -1,9 +1,8 @@
 <h2>Loans</h2>
-
-<button class="btn btn-dark mb-3" onclick="openModal('Add')">Borrow a book</button>
+<button id="addButton" class="btn btn-dark mb-3" onclick="openForm(null)">Add loan</button>
 <div class="table-responsive">
   <table class="table table-hover mb-0">
-    <thead><tr><th>ID</th><th>Book</th><th>Member</th><th>Loan date</th><th>Due date</th><th>Status</th><th>Actions</th></tr></thead>
+    <thead><tr><th>ID</th><th>Book</th><th>Member</th><th>Loan date</th><th>Due date</th><th>Return date</th><th>Status</th><th>Actions</th></tr></thead>
     <tbody id="tableBody"></tbody>
   </table>
 </div>
@@ -14,9 +13,12 @@
       <div class="modal-header"><h5 class="modal-title"><span id="modalTitle">Add</span> loan</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
       <div class="modal-body">
-        <div class="mb-3"><label class="form-label">Book</label><input type="text" name="book" class="form-control" required></div>
-        <div class="mb-3"><label class="form-label">Member</label><input type="text" name="member" class="form-control" required></div>
-        <div class="mb-3"><label class="form-label">Due date</label><input type="date" name="dueDate" class="form-control" required></div>
+        <div class="mb-3"><label class="form-label">Book</label><select name="book_id" class="form-select"></select></div>
+        <div class="mb-3 admin-only"><label class="form-label">Member</label><select name="user_id" class="form-select"></select></div>
+        <div class="mb-3 admin-only"><label class="form-label">Loan date</label><input type="date" name="loan_date" class="form-control"></div>
+        <div class="mb-3 admin-only"><label class="form-label">Due date</label><input type="date" name="due_date" class="form-control"></div>
+        <div class="mb-3 admin-only"><label class="form-label">Status</label><select name="status" class="form-select"><option value="borrowed">borrowed</option><option value="returned">returned</option></select></div>
+        <div id="formError" class="text-danger"></div>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal">Cancel</button>
